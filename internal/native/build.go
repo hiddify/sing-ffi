@@ -25,7 +25,10 @@ func BuildTarget(ctx context.Context, output string, src *bind.Sources, index in
 		files = append(files, "sing_ffi_jni.go")
 		sources = append(sources, src.JNI)
 	}
-	replace := make(map[string]string)
+	replace, err := userOverlay(job.Dir, env)
+	if err != nil {
+		return err
+	}
 	for i, filename := range files {
 		path := filepath.Join(work, filename)
 		if err = os.WriteFile(path, append([]byte("//go:build ignore\n\n"), sources[i]...), 0o644); err != nil {
